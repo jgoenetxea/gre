@@ -26,6 +26,7 @@ OPTION(${PROJ_MAIN_NAME}_DEPENDENCY_QT5     "Qt dependency" 				                
 # Add referenced samples
 #-----------------------------------------------------------------------#
 ADD_SUBDIRECTORY(BasicSceneManipulation)
+ADD_SUBDIRECTORY(base_opencv_example)
 
 IF(${PROJ_MAIN_NAME}_BUILD_VIDEO_PANEL_GRE)
   ADD_SUBDIRECTORY(VideoPanelSample)
