@@ -204,7 +204,7 @@ int main( void )
         // Get new frame
         capture.grab();
         capture.retrieve( frame );
-        cv::cvtColor(frame, frame, CV_BGR2RGB);
+        cv::cvtColor(frame, frame, cv::COLOR_BGR2RGB);
         if( flipImageVert ) cv::flip( frame, frame, 0 );
         if( flipImageHori ) cv::flip( frame, frame, 1 );
         m_vp.setFrame( frame.data, frame.cols, frame.rows, frame.channels() );
