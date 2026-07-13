@@ -6,6 +6,22 @@ MESSAGE(" + Adding module ${PROJ_NAME} ")				# In info
 
 FIND_PACKAGE( PNG REQUIRED )
 
+# Detect Wayland support
+#-----------------------------------------------------------------------#
+FIND_PACKAGE(PkgConfig QUIET)
+IF(PKG_CONFIG_FOUND)
+    PKG_CHECK_MODULES(WAYLAND wayland-client wayland-egl EGL QUIET)
+    IF(WAYLAND_FOUND)
+        MESSAGE(" - Wayland/EGL support detected")
+        ADD_COMPILE_DEFINITIONS(HAVE_WAYLAND)
+        INCLUDE_DIRECTORIES( ${WAYLAND_INCLUDE_DIRS} )
+    ELSE()
+        MESSAGE(" - Wayland/EGL not found, X11 fallback will be used")
+    ENDIF()
+ELSE()
+    MESSAGE(" - pkg-config not found, Wayland detection skipped")
+ENDIF()
+
 # Include directories with headers
 #-----------------------------------------------------------------------#
 INCLUDE_DIRECTORIES( ${CMAKE_CURRENT_SOURCE_DIR}/include )		# This projects' includes
@@ -30,6 +46,10 @@ ADD_LIBRARY(${PROJ_NAME} ${${PROJ_MAIN_NAME}_LIB_TYPE} ${${PROJ_NAME}_HEADERS} $
 # Link libraries with Project
 #-----------------------------------------------------------------------#
 TARGET_LINK_LIBRARIES(${PROJ_NAME} ${PNG_LIBRARIES})
+
+IF(WAYLAND_FOUND)
+    TARGET_LINK_LIBRARIES(${PROJ_NAME} ${WAYLAND_LIBRARIES})
+ENDIF()
 
 # Install
 #-----------------------------------------------------------------------#

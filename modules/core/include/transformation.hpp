@@ -6,6 +6,7 @@
 
 #include "node.hpp"
 
+#define GLM_FORCE_RADIANS
 #include <glm/glm.hpp>
 
 using namespace std;
@@ -28,7 +29,7 @@ public:
     void scale(glm::vec3 scale);
 
 private:
-    void computeLocalMatrix();
+    //void computeLocalMatrix();
 };
 
 }

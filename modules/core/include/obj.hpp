@@ -49,11 +49,26 @@ public:
     std::vector<Mesh*> m_meshList;
 
     void draw( const glm::mat4& model, const glm::mat4& view, const glm::mat4& perspective );
-    void setTexture( unsigned int textureFileRef );
-    void setTexture( string &textureFileName );
-    void setShaders( const string& vertexShaderCode, const string& fragmentShaderCode, const string& geometryShaderCode );
+    void setTexture( const unsigned int textureFileRef );
+    void setTexture( const std::string &textureFileName );
+
+    const unsigned int& getTextureId(){ return m_texture; }
+
+    /**
+     * A function to set and compile the shaders for this program.
+     * @param vertexShaderCode The code to define the vertex shader.
+     * @param fragmentShaderCode The code to define the fragment shader.
+     * @param geometryShaderCode The code to define the geometry shader.
+     * @param extraValues A list of uniform names to be defined and updated during the render process.
+     */
+    void setShaders( const std::string& vertexShaderCode, const std::string& fragmentShaderCode, const std::string& geometryShaderCode, const std::vector<std::string>& extraValues );
+
+    void setShadersFromFiles( const std::string& vertex_file_path, const std::string& fragment_file_path, const std::vector<std::string>& extraValues );
     void setShadersFromFiles( const std::string& vertex_file_path, const std::string& fragment_file_path, const std::string& geometry_file_path="" );
-    void updateFragmentShader( const string& fragmentShaderCode );
+    void setShadersFromFiles( const std::string& vertex_file_path, const std::string& fragment_file_path, const std::string& geometry_file_path, const std::vector<std::string>& extraValues );
+
+    void updateFragmentShader( const std::string& fragmentShaderCode );
+    void updateFragmentShader( const std::string& fragmentShaderCode, const std::vector<std::string>& extraValues );
 
     void getInnerData( std::vector<glm::vec3>& vertices, std::vector<glm::vec2>& uvs, std::vector<glm::vec3>& normals  );
     void setInnerData( const std::vector<glm::vec3>& vertices, const std::vector<glm::vec2>& uvs, const std::vector<glm::vec3>& normals  );
@@ -64,6 +79,14 @@ public:
     std::string& getCurrentFragmentShaderCode(){ return m_currentFragmentShaderCode; }
     std::string& getCurrentVertexShaderCode(){ return m_currentVertexShaderCode; }
     std::string& getCurrentGeometryShaderCode(){ return m_currentGeometryShaderCode; }
+
+    /**
+     * A function to define the values of the extra tracked uniforms.
+     * This list has a set of vectors (with different sizes) used to be parsed to the program when the render process is called.
+     * @param extraElementValues A list with vectors of values to be parsed to the extra tracked uniforms. The order of sending is the same as the list defined in "setShader" funcion.
+     */
+    void setExtraValues( const std::vector<std::vector<float> >& extraElementValues );
+
 
 protected:
 	unsigned int m_vertexBuffer, m_uvBuffer, m_normalBuffer;
@@ -81,11 +104,18 @@ protected:
     Timer* m_timer;
     int m_viewport[4];
 
-    string m_currentVertexShaderCode;
-    string m_currentFragmentShaderCode;
-    string m_currentGeometryShaderCode;
+    std::string m_currentVertexShaderCode;
+    std::string m_currentFragmentShaderCode;
+    std::string m_currentGeometryShaderCode;
+
+    bool m_extraValuesDefined;
+    std::vector<std::string> m_extraValueNames;
+    std::vector<unsigned int> m_extraUniforms;
+    std::vector<std::vector<float> > m_extraUniformValues;
 
 	void buildObject();
+
+    void applyExtraValues( const unsigned int& program, const std::vector<unsigned int>& extraElementIds, const std::vector<std::vector<float> >& extraElementValues );
 };
 
 }

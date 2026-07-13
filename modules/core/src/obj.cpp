@@ -10,6 +10,8 @@
 #include<GL/gl.h>
 //#include<GLES2/gl2.h>
 
+#include <glm/gtc/type_ptr.hpp>
+
 #include "shaderProgram.hpp"
 #include "texture.hpp"
 
@@ -27,7 +29,8 @@ Obj::Obj() :
     m_normalBuffer(0),
     m_currentVertexShaderCode(""),
     m_currentFragmentShaderCode(""),
-    m_currentGeometryShaderCode("")
+    m_currentGeometryShaderCode(""),
+    m_extraValuesDefined(false)
 {
 
 }
@@ -44,12 +47,12 @@ Obj::~Obj()
 	}
 }
 
-void Obj::setTexture( unsigned int textureFileRef )
+void Obj::setTexture( const unsigned int textureFileRef )
 {
 	m_texture = textureFileRef;
 }
 
-void Obj::setTexture( std::string& textureFileName )
+void Obj::setTexture( const std::string& textureFileName )
 {
     int dotPos = textureFileName.rfind('.');
     if(dotPos != std::string::npos)
@@ -64,16 +67,16 @@ void Obj::setTexture( std::string& textureFileName )
 
         if(extension == "png")
         {
-            m_texture = loadPNG(textureFileName.c_str());
+            m_texture = Texture::loadPNG(textureFileName.c_str());
         }
         else if(extension == "dds")
         {
-            m_texture = loadDDS(textureFileName.c_str());
+            m_texture = Texture::loadDDS(textureFileName.c_str());
         }
     }
 }
 
-void Obj::setShaders( const string& vertexShaderCode, const string& fragmentShaderCode, const string& geometryShaderCode )
+void Obj::setShaders( const std::string& vertexShaderCode, const std::string& fragmentShaderCode, const std::string& geometryShaderCode, const std::vector<std::string>& extraValues )
 {
     m_currentVertexShaderCode = vertexShaderCode;
     m_currentFragmentShaderCode = fragmentShaderCode;
@@ -86,9 +89,37 @@ void Obj::setShaders( const string& vertexShaderCode, const string& fragmentShad
     m_iMouseUniformLocator = glGetUniformLocation(m_program, "iMouse");
     m_iDateUniformLocator = glGetUniformLocation(m_program, "iDate");
     m_iSampleRateUniformLocator = glGetUniformLocation(m_program, "iSampleRate");
+
+    if(extraValues.size() > (unsigned int)0)
+    {
+        m_extraValueNames = extraValues;
+        m_extraValuesDefined = true;
+        m_extraUniforms.clear();
+        GLint value;
+        for(std::vector<std::string>::const_iterator it = extraValues.begin() ; it != extraValues.end() ; ++it)
+        {
+            value = glGetUniformLocation(m_program, (*it).c_str());
+            m_extraUniforms.push_back(value);
+        }
+    }
+    else
+    {
+        m_extraValuesDefined = false;
+    }
+}
+
+void Obj::setShadersFromFiles( const std::string& vertex_file_path, const std::string& fragment_file_path, const std::vector<std::string>& extraValues )
+{
+    setShadersFromFiles(vertex_file_path, fragment_file_path, "", extraValues);
 }
 
 void Obj::setShadersFromFiles( const std::string& vertex_file_path, const std::string& fragment_file_path, const std::string& geometry_file_path )
+{
+    std::vector<std::string> extraValues;
+    setShadersFromFiles(vertex_file_path, fragment_file_path, geometry_file_path, extraValues);
+}
+
+void Obj::setShadersFromFiles( const std::string& vertex_file_path, const std::string& fragment_file_path, const std::string& geometry_file_path, const std::vector<std::string>& extraValues )
 {
     // Read the Vertex Shader code from the file
     std::string vertexShaderCode;
@@ -120,7 +151,7 @@ void Obj::setShadersFromFiles( const std::string& vertex_file_path, const std::s
         return ;
     }
 
-    // Read the Fragment Shader code from the file
+    // Read the Geometry Shader code from the file
     std::string geometryShaderCode = "";
     if(static_cast<int>(geometry_file_path.size()) > 0)
     {
@@ -138,13 +169,58 @@ void Obj::setShadersFromFiles( const std::string& vertex_file_path, const std::s
         }
     }
 
-    return setShaders(vertexShaderCode, fragmentShaderCode, geometryShaderCode);
+    return setShaders(vertexShaderCode, fragmentShaderCode, geometryShaderCode, extraValues);
 }
 
-void Obj::updateFragmentShader( const string& fragmentShaderCode )
+void Obj::updateFragmentShader( const std::string& fragmentShaderCode )
 {
     glDeleteProgram( m_program );
-    setShaders( m_currentVertexShaderCode, fragmentShaderCode, m_currentGeometryShaderCode );
+    setShaders( m_currentVertexShaderCode, fragmentShaderCode, m_currentGeometryShaderCode, m_extraValueNames );
+}
+
+void Obj::updateFragmentShader( const std::string& fragmentShaderCode, const std::vector<std::string>& extraValues )
+{
+    glDeleteProgram( m_program );
+    setShaders( m_currentVertexShaderCode, fragmentShaderCode, m_currentGeometryShaderCode, extraValues );
+}
+
+void Obj::setExtraValues( const std::vector<std::vector<float> >& extraElementValues )
+{
+    m_extraUniformValues = extraElementValues;
+}
+
+void Obj::applyExtraValues( const unsigned int& program, const std::vector<unsigned int>& extraElementIds, const std::vector<std::vector<float> >& extraElementValues )
+{
+    unsigned int n = extraElementIds.size();
+    unsigned int uniformId = 0;
+    for(int element=0 ; element<n ; ++element)
+    {
+        unsigned int size = extraElementValues[element].size();
+        uniformId = extraElementIds[element];
+        switch(size)
+        {
+            case 1:{
+                glUniform1f( uniformId, extraElementValues[element][0] );
+                break;
+            }
+            case 2:{
+                glUniform2f( uniformId, extraElementValues[element][0], extraElementValues[element][1] );
+                break;
+            }
+            case 3:{
+                glUniform3f( uniformId, extraElementValues[element][0], extraElementValues[element][1], extraElementValues[element][2] );
+                break;
+            }
+            case 4:{
+                glUniform4f( uniformId, extraElementValues[element][0], extraElementValues[element][1], extraElementValues[element][2], extraElementValues[element][3] );
+                break;
+            }
+            default:{
+                printf("Uniform size not managed!!\n");
+            }
+
+        }
+    }
 }
 
 //void Obj::setMVP( glm::mat4& MVP )
@@ -169,6 +245,17 @@ void Obj::draw( const glm::mat4& model, const glm::mat4& view, const glm::mat4& 
     // Compute model view perspective matrix
     m_mvp = perspective * view * model;
 
+//    {
+//        std::cout << "MVP: " << std::endl;
+//        const float *pSource = (const float*)glm::value_ptr(m_mvp);
+//        for (int i = 0; i < 4; ++i) {
+//            for (int j = 0; j < 4; ++j) {
+//                std::cout << pSource[i*4+j] << ", ";
+//            }
+//            std::cout << std::endl;
+//        }
+//    }
+
     // Compute elapsed time
     if( m_timer == NULL )
     {
@@ -190,24 +277,58 @@ void Obj::draw( const glm::mat4& model, const glm::mat4& view, const glm::mat4& 
 	// Set our "myTextureSampler" sampler to user Texture Unit 0
 	glUniform1i(m_textureUniformLocator, 0);
 
+    if(m_extraValuesDefined)
+    {
+        applyExtraValues(m_program, m_extraUniforms, m_extraUniformValues);
+    }
+
 	// Initialize the buffers if they are not initialized jet
 	if( m_vertexBuffer == 0 )
 	{
 		glGenBuffers(1, &m_vertexBuffer);
 		glBindBuffer(GL_ARRAY_BUFFER, m_vertexBuffer);
 		glBufferData(GL_ARRAY_BUFFER, m_vertices.size() * sizeof(glm::vec3), &m_vertices[0], GL_STATIC_DRAW);
+
+//        std::cout << "Loaded Vertices" << std::endl;
+//        int size = m_vertices.size();
+//        for (size_t i = 0 ; i < size ; ++i) {
+//            std::cout << m_vertices[i].x << ", ";
+//            std::cout << m_vertices[i].y << ", ";
+//            std::cout << m_vertices[i].z << ", ";
+//            std::cout << std::endl;
+//        }
+//        std::cout << std::endl;
 	}
 	if( m_uvBuffer == 0 )
 	{
 		glGenBuffers(1, &m_uvBuffer);
 		glBindBuffer(GL_ARRAY_BUFFER, m_uvBuffer);
 		glBufferData(GL_ARRAY_BUFFER, m_uvs.size() * sizeof(glm::vec2), &m_uvs[0], GL_STATIC_DRAW);
+
+//        std::cout << "Loaded UVs" << std::endl;
+//        int size = m_uvs.size();
+//        for (size_t i = 0 ; i < size ; ++i) {
+//            std::cout << m_uvs[i].x << ", ";
+//            std::cout << m_uvs[i].y << ", ";
+//            std::cout << std::endl;
+//        }
+//        std::cout << std::endl;
 	}
 	if( m_normalBuffer == 0 )
 	{
 		glGenBuffers(1, &m_normalBuffer);
 		glBindBuffer(GL_ARRAY_BUFFER, m_normalBuffer);
 		glBufferData(GL_ARRAY_BUFFER, m_normals.size() * sizeof(glm::vec3), &m_normals[0], GL_STATIC_DRAW);
+
+//        std::cout << "Loaded Normals" << std::endl;
+//        int size = m_normals.size();
+//        for (size_t i = 0 ; i < size ; ++i) {
+//            std::cout << m_normals[i].x << ", ";
+//            std::cout << m_normals[i].y << ", ";
+//            std::cout << m_normals[i].z << ", ";
+//            std::cout << std::endl;
+//        }
+//        std::cout << std::endl;
 	}
 
 	// Store attribute values in their buffers
@@ -262,7 +383,7 @@ void Obj::draw( const glm::mat4& model, const glm::mat4& view, const glm::mat4& 
 
 	glDisableVertexAttribArray(0);
 	if( m_uvBuffer != 0 ) 	 glDisableVertexAttribArray(1);
-	if( m_normalBuffer != 0 ) glDisableVertexAttribArray(2);
+    if( m_normalBuffer != 0 ) glDisableVertexAttribArray(2);
 }
 
 void Obj::buildObject()
@@ -316,7 +437,7 @@ void Mesh::draw()
 	if( m_indexBuffer == 0 )
 	{
 		// Generate a buffer for the indices
-    glGenBuffers(1, &m_indexBuffer);
+        glGenBuffers(1, &m_indexBuffer);
 		glBindBuffer(GL_ELEMENT_ARRAY_BUFFER, m_indexBuffer);
 		glBufferData(GL_ELEMENT_ARRAY_BUFFER, m_vertexIndex.size() * sizeof(unsigned short), &m_vertexIndex[0], GL_STATIC_DRAW);
 	}
