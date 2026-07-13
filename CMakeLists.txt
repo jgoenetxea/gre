@@ -47,7 +47,7 @@ OPTION(${PROJ_MAIN_NAME}_BUILD_SAMPLES       "Build samples"            					   
 OPTION(${PROJ_MAIN_NAME}_BUILD_TEST          "Build tests"              					               OFF )
 OPTION(${PROJ_MAIN_NAME}_BUILD_DOCS          "Create build rules for Doxygen Documentation" 		 OFF )
 OPTION(${PROJ_MAIN_NAME}_BUILD_PROFILE       "Add flags to profiling UNIX" 					             OFF )
-OPTION(${PROJ_MAIN_NAME}_BUILD_CPP11         "Force compile with standard C++11" 				         ON )
+OPTION(${PROJ_MAIN_NAME}_BUILD_CPP17         "Force compile with standard C++17" 				         ON )
 
 # Configure CMake options
 # ------------------------------------------------------------------------------------------------------
@@ -64,6 +64,22 @@ SET(CMAKE_BINARY_DIR ${${PROJ_MAIN_NAME}_PATH_EXE})
 # ------------------------------------------------------------------------------------------------------
 MESSAGE(" Automatically find GL libraries...")
 
+# Detect Wayland support (optional)
+FIND_PACKAGE(PkgConfig QUIET)
+IF(PKG_CONFIG_FOUND)
+    PKG_CHECK_MODULES(WAYLAND wayland-client wayland-egl EGL QUIET)
+    IF(WAYLAND_FOUND)
+        MESSAGE(" - Wayland/EGL support detected (optional)")
+        SET(HAVE_WAYLAND ON CACHE BOOL "Wayland support available" FORCE)
+    ELSE()
+        MESSAGE(" - Wayland/EGL not found, X11 fallback will be used")
+        SET(HAVE_WAYLAND OFF CACHE BOOL "Wayland support available" FORCE)
+    ENDIF()
+ELSE()
+    MESSAGE(" - pkg-config not found, Wayland detection skipped")
+    SET(HAVE_WAYLAND OFF CACHE BOOL "Wayland support available" FORCE)
+ENDIF()
+
 # Automatically find GL libraries
 #FIND_PACKAGE( OpenGL )
 #FIND_PACKAGE( GLEW REQUIRED )
@@ -73,6 +89,9 @@ MESSAGE(" Automatically find GL libraries...")
 
 # Opengl
 FIND_PACKAGE( OpenGL )
+
+# WARNING: Forced definitionof gl library because previous find call is not setting it
+SET (OPENGL_gl_LIBRARY /lib64/libGL.so)
 
 # GLM
 MESSAGE("Looking for GLM_DIR...")
@@ -93,11 +112,11 @@ IF(NOT TARGET_PLATFORM STREQUAL TARGET_NONE)
   ######################################################################################
   # Logic configuration
   ######################################################################################
-  MESSAGE("Adding C++11 flags, NEEDED to be supported by compiler")
+  MESSAGE("Adding C++17 flags, NEEDED to be supported by compiler")
   IF(TARGET_PLATFORM STREQUAL TARGET_APPLE)
-      SET(CMAKE_CXX_FLAGS "-std=c++11 -stdlib=libc++ ${CMAKE_CXX_FLAGS} ")
+      SET(CMAKE_CXX_FLAGS "-std=c++17 -stdlib=libc++ ${CMAKE_CXX_FLAGS} ")
   ELSE()
-    SET(CMAKE_CXX_FLAGS "-std=c++11 ${CMAKE_CXX_FLAGS} ")
+    SET(CMAKE_CXX_FLAGS "-std=c++17 ${CMAKE_CXX_FLAGS} ")
   ENDIF()
 
   ######################################################################################

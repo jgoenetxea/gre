@@ -29,6 +29,7 @@ using namespace glm;
 
 #include "renderer.hpp"
 #include "projectiveCamera.hpp"
+#include "platform.hpp"
 
 using std::cout;
 using std::endl;
@@ -61,6 +62,10 @@ int main( void )
     GLFWwindow* window;
 
     glfwSetErrorCallback(error_callback);
+
+    // Initialize platform (detects Wayland/X11 and sets hints)
+    gre::Platform::initHints();
+    fprintf(stderr, "%s\n", gre::Platform::getPlatformInfo().c_str());
 
 	// Initialise GLFW
 	if( !glfwInit() )
