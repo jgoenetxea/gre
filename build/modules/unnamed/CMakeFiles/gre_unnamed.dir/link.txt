@@ -1,0 +1,2 @@
+/usr/bin/ar qc ../../bin/libgre_unnamed.a CMakeFiles/gre_unnamed.dir/src/customObj.cpp.o
+/usr/bin/ranlib ../../bin/libgre_unnamed.a

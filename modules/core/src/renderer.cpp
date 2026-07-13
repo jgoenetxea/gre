@@ -27,11 +27,10 @@ void Renderer::renderScene( Scene* scene )
 void Renderer::renderNode( Node* node, glm::mat4 currentGlobalMatrix )
 {
     std::vector<Node*>& childrenList = node->getChildren();
-    currentGlobalMatrix = node->getLocalTranslation() * currentGlobalMatrix;
-    node->draw(currentGlobalMatrix, m_viewMatrix, m_perspectiveMatrix);
+    currentGlobalMatrix = currentGlobalMatrix * node->getLocalTranslation();
     for(std::vector<Node*>::iterator it=childrenList.begin() ; it!=childrenList.end() ; ++it)
     {
-        //LOGD("Rendering: %s", n->getName().c_str());
         renderNode((*it), currentGlobalMatrix);
     }
+    node->draw(currentGlobalMatrix, m_viewMatrix, m_perspectiveMatrix);
 }

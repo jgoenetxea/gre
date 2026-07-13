@@ -1,0 +1,1 @@
+/usr/bin/c++ -std=c++11   -O3 -DNDEBUG -Wl,--dependency-file=CMakeFiles/sample_multyScene.dir/link.d CMakeFiles/sample_multyScene.dir/sceneSwitcher/main.cpp.o -o ../../bin/sample_multyScene  ../../bin/libgre_core.a /lib64/libglfw.so /lib64/libGL.so /lib64/libpng.so /lib64/libz.so
