@@ -45,13 +45,13 @@ void Transformation::setTranslation(glm::vec3 translation)
 }
 
 void Transformation::computeLocalMatrix()
-{
-	glm::mat4 t = glm::mat4(1.0);
-	t = glm::scale(t, m_scale);
-	t = glm::rotate(t, m_rotationAngle, m_rotationAxis);
-	t = glm::translate(t, m_translation);
-	this->setLocalTranslation(t);
-}
+// {
+// 		glm::mat4 t = glm::mat4(1.0);
+// 		t = glm::scale(t, m_scale);
+// 		t = glm::rotate(t, m_rotationAngle, m_rotationAxis);
+// 		t = glm::translate(t, m_translation);
+// 		this->setLocalTranslation(t);
+// }
 
 void Transformation::scale(glm::vec3 scale)
 {
