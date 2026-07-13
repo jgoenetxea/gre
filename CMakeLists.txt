@@ -1,7 +1,6 @@
 # TOP Level Configuration
 # ------------------------------------------------------------------------------------------------------
-cmake_minimum_required(VERSION 2.6.3)
-
+cmake_minimum_required(VERSION 4.3)
 
 # Project name & Configuration & Version
 # ------------------------------------------------------------------------------------------------------
