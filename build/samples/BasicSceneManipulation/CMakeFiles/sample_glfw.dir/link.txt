@@ -1,1 +1,0 @@
-/usr/bin/c++ -std=c++11   -O3 -DNDEBUG -Wl,--dependency-file=CMakeFiles/sample_glfw.dir/link.d CMakeFiles/sample_glfw.dir/glfw_sample/main.cpp.o -o ../../bin/sample_glfw  /lib64/libglfw.so /lib64/libGL.so

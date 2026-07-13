@@ -1,1 +1,0 @@
-/usr/bin/c++ -std=c++11   -O3 -DNDEBUG -Wl,--dependency-file=CMakeFiles/sample_basicCubeMoving.dir/link.d CMakeFiles/sample_basicCubeMoving.dir/basic/main.cpp.o -o ../../bin/sample_basicCubeMoving  ../../bin/libgre_core.a /lib64/libglfw.so /lib64/libGL.so /lib64/libpng.so /lib64/libz.so
